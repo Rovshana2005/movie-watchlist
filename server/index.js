@@ -7,10 +7,8 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-app.get('/api/movies', (req, res) => {
-    const movies = db.prepare('SELECT * FROM movies').all();
-    res.json(movies);
-});
+const moviesRouter = require('./routes/movies');
+app.use('/api/movies', moviesRouter);
 
 app.listen(3000, () => {
     console.log('Server 3000 portunda işləyir');
