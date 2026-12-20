@@ -4,9 +4,19 @@ const db = require('../db');
 
 const router = express.Router();
 
-// Bütün filmləri qaytarır
+// Filmləri qaytarır (istəyə görə watched filtri ilə)
 router.get('/', (req, res) => {
-    const movies = db.prepare('SELECT * FROM movies').all();
+    const { watched } = req.query;
+
+    let movies;
+    if (watched !== undefined) {
+        movies = db
+            .prepare('SELECT * FROM movies WHERE watched = ? ORDER BY added_at DESC')
+            .all(Number(watched));
+    } else {
+        movies = db.prepare('SELECT * FROM movies ORDER BY added_at DESC').all();
+    }
+
     res.json(movies);
 });
 
