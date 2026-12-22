@@ -60,4 +60,45 @@ router.delete('/:id', (req, res) => {
 
     res.status(204).send();
 });
+
+// Filmi yeniləyir (redaktə, izlənib qeyd etmək, reytinq, rəy)
+router.put('/:id', validateMovie, (req, res) => {
+    const existing = db
+        .prepare('SELECT * FROM movies WHERE id = ?')
+        .get(req.params.id);
+
+    if (!existing) {
+        return res.status(404).json({ error: 'Film tapılmadı' });
+    }
+
+    const { title, year, genre, watched, rating, review } = req.body;
+    const isWatched = watched ? 1 : 0;
+
+    // İzlənibsə tarixi saxla (əvvəldən varsa, köhnəsini saxla)
+    const watchedAt = isWatched
+        ? existing.watched_at || new Date().toISOString()
+        : null;
+
+    db.prepare(`
+    UPDATE movies
+    SET title = ?, year = ?, genre = ?, watched = ?, rating = ?, review = ?, watched_at = ?
+    WHERE id = ?
+  `).run(
+        title.trim(),
+        year || null,
+        genre || null,
+        isWatched,
+        isWatched ? Number(rating) : null,
+        isWatched ? review || null : null,
+        watchedAt,
+        req.params.id
+    );
+
+    const updated = db
+        .prepare('SELECT * FROM movies WHERE id = ?')
+        .get(req.params.id);
+
+    res.json(updated);
+});
+
 module.exports = router;
