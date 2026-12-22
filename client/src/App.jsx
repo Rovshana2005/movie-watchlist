@@ -12,8 +12,8 @@ function App() {
       <Routes>
         <Route path="/" element={<Watchlist />} />
         <Route path="/watched" element={<Watched />} />
-        <Route path="/add" element={<MovieForm />} />
-        <Route path="/edit/:id" element={<MovieForm />} />
+        <Route path="/add" element={<MovieForm key="add" />} />
+        <Route path="/edit/:id" element={<MovieForm key="edit" />} />
         <Route path="/movie/:id" element={<MovieDetail />} />
       </Routes>
     </>

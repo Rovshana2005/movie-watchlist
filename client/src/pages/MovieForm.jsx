@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 
 function MovieForm() {
     const [title, setTitle] = useState('');
@@ -7,6 +7,23 @@ function MovieForm() {
     const [genre, setGenre] = useState('');
     const [errors, setErrors] = useState({});
     const navigate = useNavigate();
+    const { id } = useParams();
+    const isEdit = Boolean(id);
+    const [original, setOriginal] = useState(null);
+
+    // Redaktə rejimində köhnə məlumatları formaya doldur
+    useEffect(() => {
+        if (!isEdit) return;
+
+        fetch(`http://localhost:3000/api/movies/${id}`)
+            .then(res => res.json())
+            .then(data => {
+                setOriginal(data);
+                setTitle(data.title);
+                setYear(data.year ?? '');
+                setGenre(data.genre ?? '');
+            });
+    }, [id, isEdit]);
 
     // Frontend validasiyası
     function validate() {
@@ -35,10 +52,15 @@ function MovieForm() {
         if (Object.keys(newErrors).length > 0) return;
 
         try {
-            const res = await fetch('http://localhost:3000/api/movies', {
-                method: 'POST',
+            const url = isEdit
+                ? `http://localhost:3000/api/movies/${id}`
+                : 'http://localhost:3000/api/movies';
+
+            const res = await fetch(url, {
+                method: isEdit ? 'PUT' : 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
+                    ...original,
                     title,
                     year: year === '' ? null : Number(year),
                     genre,
@@ -52,7 +74,7 @@ function MovieForm() {
                 return;
             }
 
-            navigate('/');
+            navigate(isEdit ? `/movie/${id}` : '/');
         } catch {
             setErrors({ general: 'Server ilə əlaqə alınmadı' });
         }
@@ -60,7 +82,7 @@ function MovieForm() {
 
     return (
         <div>
-            <h1>Film əlavə et</h1>
+            <h1>{isEdit ? 'Filmi redaktə et' : 'Film əlavə et'}</h1>
 
             <form onSubmit={handleSubmit} noValidate>
                 <div>
@@ -82,7 +104,7 @@ function MovieForm() {
 
                 {errors.general && <p className="error">{errors.general}</p>}
 
-                <button type="submit">Əlavə et</button>
+                <button type="submit">{isEdit ? 'Yadda saxla' : 'Əlavə et'}</button>
             </form>
         </div>
     );
