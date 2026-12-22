@@ -4,19 +4,28 @@ const db = require('../db');
 
 const router = express.Router();
 
-// Filmləri qaytarır (istəyə görə watched filtri ilə)
+// Filmləri qaytarır (watched filtri və sıralama ilə)
 router.get('/', (req, res) => {
-    const { watched } = req.query;
+    const { watched, sort } = req.query;
 
-    let movies;
+    // Yalnız icazə verilmiş sıralamalar
+    const sortOptions = {
+        rating: 'rating DESC',
+        date: 'watched_at DESC',
+    };
+    const orderBy = sortOptions[sort] || 'added_at DESC';
+
+    let sql = 'SELECT * FROM movies';
+    const params = [];
+
     if (watched !== undefined) {
-        movies = db
-            .prepare('SELECT * FROM movies WHERE watched = ? ORDER BY added_at DESC')
-            .all(Number(watched));
-    } else {
-        movies = db.prepare('SELECT * FROM movies ORDER BY added_at DESC').all();
+        sql += ' WHERE watched = ?';
+        params.push(Number(watched));
     }
 
+    sql += ` ORDER BY ${orderBy}`;
+
+    const movies = db.prepare(sql).all(...params);
     res.json(movies);
 });
 
