@@ -8,7 +8,7 @@ function Navbar() {
 
     return (
         <nav className="border-b border-zinc-800 bg-zinc-950">
-            <div className="mx-auto max-w-5xl px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="mx-auto max-w-6xl px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <NavLink to="/" className="text-2xl font-bold text-red-600">
                     🎬 MovieList
                 </NavLink>
